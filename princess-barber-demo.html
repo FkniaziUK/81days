@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0F0E0C">
+<title>Princess — Client Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;0,6..96,800;1,6..96,400;1,6..96,600;1,6..96,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F0E0C;
+    --bg-card:#1E1B18;
+    --bg-card-2:#16140F;
+    --gold:#C9A961;
+    --gold-bright:#E8C77E;
+    --gold-deep:#8C7340;
+    --cream:#F5EFE0;
+    --mute:#8A8276;
+    --mute-2:#5A5448;
+    --red:#E8765D;
+    --green:#7DB87F;
+    --line:rgba(201,169,97,.14);
+    --line-2:rgba(245,239,224,.06);
+    --serif:'Bodoni Moda', 'Times New Roman', serif;
+    --sans:'Inter', -apple-system, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{
+    background:#000;
+    color:var(--cream);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+    overflow-x:hidden;
+  }
+  body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    background:radial-gradient(ellipse at top, #1a1815 0%, #000 60%);
+  }
+  button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  input{font-family:inherit;color:inherit;background:none;border:none;outline:none}
+
+  /* App shell */
+  .app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    background:var(--bg);
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 0 80px rgba(0,0,0,.6);
+    padding-bottom:92px;
+  }
+
+  /* iOS status bar */
+  .status-bar{
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px 0 24px;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:-0.2px;
+    color:var(--cream);
+    position:sticky;
+    top:0;
+    z-index:5;
+    background:linear-gradient(to bottom, var(--bg) 70%, transparent);
+  }
+  .status-time{font-feature-settings:"tnum"}
+  .status-icons{display:flex;align-items:center;gap:6px}
+  .status-icons svg{display:block}
+
+  /* Brand bar */
+  .brand-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 22px 18px;
+    border-bottom:1px solid var(--line-2);
+    position:sticky;
+    top:44px;
+    background:linear-gradient(to bottom, var(--bg) 80%, rgba(15,14,12,.95));
+    backdrop-filter:blur(12px);
+    z-index:4;
+  }
+  .brand-left{display:flex;flex-direction:column;gap:1px}
+  .brand-name{
+    font-family:var(--serif);
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:.2px;
+    color:var(--cream);
+    display:flex;align-items:center;gap:6px;
+  }
+  .brand-name .crown{color:var(--gold);font-size:18px;transform:translateY(-1px)}
+  .brand-sub{font-size:11px;color:var(--mute);letter-spacing:.6px;text-transform:uppercase}
+  .brand-avatar{
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg, var(--gold-bright), var(--gold) 60%, var(--gold-deep));
+    color:#1a1612;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:13px;letter-spacing:.5px;
+    box-shadow:0 4px 14px rgba(201,169,97,.25), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+
+  /* Page system */
+  .pages{position:relative}
+  .page{
+    display:none;
+    padding:24px 22px 24px;
+    animation:fadeIn .28s ease both;
+  }
+  .page.active{display:block}
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(6px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* Headlines */
+  .h-greet{
+    font-family:var(--serif);
+    font-size:30px;
+    font-weight:500;
+    line-height:1.1;
+    letter-spacing:-.3px;
+    color:var(--cream);
+    margin-bottom:6px;
+  }
+  .h-greet em{font-style:italic;color:var(--gold);font-weight:600}
+  .h-sub{font-size:13px;color:var(--mute);margin-bottom:22px;letter-spacing:.1px}
+
+  .section-title{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1.4px;
+    color:var(--mute);
+    margin:26px 0 12px;
+    font-weight:600;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .section-title .accent{color:var(--gold);text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+
+  /* Cards */
+  .card{
+    background:linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-2) 100%);
+    border:1px solid var(--line-2);
+    border-radius:14px;
+    padding:16px;
+    transition:transform .15s ease;
+  }
+  .card:active{transform:scale(.985)}
+  .card-gold{
+    border:1px solid rgba(201,169,97,.35);
+    background:
+      radial-gradient(circle at top right, rgba(201,169,97,.13), transparent 60%),
+      linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-2) 100%);
+    box-shadow:0 1px 0 rgba(201,169,97,.08), 0 12px 30px -10px rgba(201,169,97,.12);
+  }
+
+  /* 2-up grid */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+  /* Stat cards */
+  .stat{padding:14px 16px}
+  .stat-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute);margin-bottom:6px;font-weight:600}
+  .stat-value{font-family:var(--serif);font-size:28px;font-weight:600;letter-spacing:-.5px;color:var(--cream);line-height:1}
+  .stat-value .ccy{color:var(--gold);font-size:18px;margin-right:1px}
+  .stat-foot{font-size:11.5px;color:var(--mute);margin-top:6px}
+  .stat-foot .up{color:var(--green);font-weight:600}
+  .stat-foot .down{color:var(--red);font-weight:600}
+  .stat-card.gold{
+    background:
+      radial-gradient(circle at 80% 0%, rgba(232,199,126,.18), transparent 60%),
+      linear-gradient(160deg, #221E18 0%, #15120D 100%);
+    border:1px solid rgba(201,169,97,.28);
+  }
+  .stat-card.gold .stat-value{color:var(--gold-bright)}
+  .stat-card.gold .stat-value .ccy{color:var(--gold)}
+
+  /* NOW in chair */
+  .now-card{
+    margin-top:18px;
+    padding:18px 16px 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .now-card::before{
+    content:"";position:absolute;top:-40px;right:-40px;
+    width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle, rgba(201,169,97,.18), transparent 70%);
+    pointer-events:none;
+  }
+  .now-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 10px;border-radius:30px;
+    background:rgba(201,169,97,.14);
+    color:var(--gold);
+    font-size:10px;font-weight:700;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    animation:pulseGold 2.2s ease-in-out infinite;
+    border:1px solid rgba(201,169,97,.3);
+  }
+  .now-pill .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--gold-bright);
+    box-shadow:0 0 6px var(--gold-bright);
+  }
+  @keyframes pulseGold{
+    0%,100%{box-shadow:0 0 0 0 rgba(201,169,97,.45)}
+    50%{box-shadow:0 0 0 8px rgba(201,169,97,0)}
+  }
+  .now-name{font-family:var(--serif);font-size:22px;font-weight:600;margin-top:10px;letter-spacing:-.2px}
+  .now-meta{font-size:13px;color:var(--mute);margin-top:3px}
+  .now-meta .px{color:var(--cream);font-weight:500}
+  .now-meta .gp{color:var(--gold);font-weight:600;margin-left:4px}
+  .chair-tag{
+    display:inline-block;margin-top:12px;
+    padding:4px 9px;border-radius:6px;
+    background:rgba(245,239,224,.06);
+    font-size:11px;font-weight:600;color:var(--cream);
+    letter-spacing:.5px;
+  }
+
+  /* Appointment list */
+  .appt-list{display:flex;flex-direction:column;gap:8px}
+  .appt{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    border-radius:12px;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .appt:active{transform:scale(.985);border-color:var(--line)}
+  .appt-time{
+    font-family:var(--serif);
+    font-size:17px;font-weight:600;
+    color:var(--gold);
+    min-width:46px;
+    letter-spacing:-.2px;
+  }
+  .appt-body{flex:1;min-width:0}
+  .appt-name{font-size:14.5px;font-weight:600;color:var(--cream);letter-spacing:-.1px}
+  .appt-name .new-tag{
+    font-size:9px;font-weight:700;letter-spacing:1px;
+    color:var(--gold);background:rgba(201,169,97,.12);
+    padding:2px 6px;border-radius:4px;margin-left:6px;text-transform:uppercase;vertical-align:middle;
+  }
+  .appt-meta{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appt-chair{font-size:10.5px;color:var(--mute);font-weight:600;letter-spacing:.5px}
+
+  /* Walk-ins */
+  .walkin{
+    border:1px dashed rgba(201,169,97,.28);
+    background:rgba(201,169,97,.025);
+    padding:12px 14px;
+    border-radius:12px;
+    display:flex;align-items:center;gap:12px;
+    margin-bottom:8px;
+  }
+  .walk-num{
+    width:26px;height:26px;border-radius:50%;
+    background:rgba(201,169,97,.12);
+    color:var(--gold);
+    font-family:var(--serif);font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .walk-body{flex:1;min-width:0}
+  .walk-name{font-size:13.5px;font-weight:600;color:var(--cream)}
+  .walk-meta{font-size:11.5px;color:var(--mute);margin-top:2px}
+  .btn-call{
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#1a1612;
+    font-size:11.5px;font-weight:700;
+    padding:7px 12px;border-radius:8px;
+    letter-spacing:.3px;
+    box-shadow:0 4px 10px -3px rgba(201,169,97,.35);
+    flex-shrink:0;
+  }
+  .btn-call:active{transform:scale(.96)}
+
+  /* Search */
+  .search{
+    display:flex;align-items:center;gap:10px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    border-radius:12px;
+    padding:11px 14px;
+    margin-bottom:14px;
+  }
+  .search svg{color:var(--mute);flex-shrink:0}
+  .search input{flex:1;font-size:14px;color:var(--cream)}
+  .search input::placeholder{color:var(--mute)}
+
+  /* Chips */
+  .chips{
+    display:flex;gap:8px;
+    overflow-x:auto;
+    padding:4px 0 4px;
+    margin:0 -22px 14px;
+    padding-left:22px;padding-right:22px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex-shrink:0;
+    padding:7px 14px;
+    border-radius:30px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    color:var(--mute);
+    font-size:12.5px;font-weight:500;
+    white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .chip .count{margin-left:5px;font-size:11px;opacity:.75}
+  .chip.active{
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#1a1612;
+    border-color:transparent;
+    font-weight:600;
+  }
+  .chip.active .count{opacity:.7}
+
+  /* Client rows */
+  .client-row{
+    display:flex;align-items:center;gap:12px;
+    padding:11px 12px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    border-radius:12px;
+    margin-bottom:8px;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .client-row:active{transform:scale(.985);border-color:var(--line)}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;
+    background:linear-gradient(135deg, var(--gold-bright), var(--gold) 55%, var(--gold-deep));
+    color:#1a1612;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;letter-spacing:.5px;
+    flex-shrink:0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .avatar.lg{width:64px;height:64px;font-size:21px;font-family:var(--serif);font-weight:600}
+  .client-body{flex:1;min-width:0}
+  .client-name{font-size:14.5px;font-weight:600;color:var(--cream);letter-spacing:-.1px}
+  .client-meta{font-size:11.5px;color:var(--mute);margin-top:2px}
+  .tag{
+    padding:3px 8px;border-radius:4px;
+    font-size:10px;font-weight:700;letter-spacing:.7px;
+    text-transform:uppercase;
+    flex-shrink:0;
+  }
+  .tag.gold{background:rgba(201,169,97,.14);color:var(--gold)}
+  .tag.green{background:rgba(125,184,127,.13);color:var(--green)}
+  .tag.red{background:rgba(232,118,93,.14);color:var(--red)}
+
+  /* CLIENT DETAIL */
+  .detail-header{
+    margin:0 -22px 0;
+    padding:14px 22px 22px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(201,169,97,.18), transparent 60%),
+      linear-gradient(180deg, #1A1714 0%, var(--bg) 100%);
+    border-bottom:1px solid var(--line-2);
+    position:relative;
+  }
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;color:var(--mute);
+    margin-bottom:14px;
+    font-weight:500;
+  }
+  .back-link:active{color:var(--gold)}
+  .detail-top{display:flex;align-items:center;gap:14px}
+  .detail-name{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.3px;line-height:1.1}
+  .detail-meta{font-size:12px;color:var(--mute);margin-top:5px}
+
+  .detail-stats{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    gap:0;
+    margin-top:18px;
+    padding:14px 0;
+    border-top:1px solid var(--line-2);
+    border-bottom:1px solid var(--line-2);
+  }
+  .detail-stat{text-align:center;border-right:1px solid var(--line-2)}
+  .detail-stat:last-child{border-right:none}
+  .detail-stat-num{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--cream);letter-spacing:-.3px;line-height:1}
+  .detail-stat-num .ccy{color:var(--gold);font-size:16px}
+  .detail-stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute);margin-top:5px;font-weight:600}
+
+  /* THE LAST CUT CARD */
+  .lastcut{
+    margin-top:22px;
+    padding:18px 18px 18px;
+    border:1px solid rgba(201,169,97,.35);
+    border-radius:16px;
+    background:
+      radial-gradient(circle at 90% -10%, rgba(201,169,97,.22), transparent 50%),
+      linear-gradient(160deg, #221E18 0%, #14110C 100%);
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 18px 40px -20px rgba(201,169,97,.18);
+  }
+  .lastcut-label{
+    font-size:10px;font-weight:700;letter-spacing:1.6px;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .lastcut-headline{
+    font-family:var(--serif);
+    font-size:19px;font-weight:500;line-height:1.35;
+    letter-spacing:-.1px;
+    color:var(--cream);
+  }
+  .lastcut-headline em{font-style:italic;color:var(--gold-bright);font-weight:500}
+
+  .spec-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:8px;margin-top:16px;
+  }
+  .spec{
+    background:rgba(245,239,224,.025);
+    border:1px solid var(--line-2);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .spec-lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--mute);font-weight:600;margin-bottom:4px}
+  .spec-val{font-size:13px;color:var(--cream);font-weight:500;line-height:1.25}
+
+  .photos{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:8px;margin-top:14px;
+  }
+  .photo{
+    aspect-ratio:1/1;
+    border-radius:10px;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(201,169,97,.08), transparent 60%),
+      linear-gradient(135deg, #1a1714 0%, #0d0b08 100%);
+    border:1px solid var(--line-2);
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .photo::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px);
+  }
+  .photo .cam{color:var(--mute-2);opacity:.6}
+  .photo-label{
+    position:absolute;top:10px;left:10px;
+    font-size:9.5px;font-weight:700;letter-spacing:1.4px;
+    color:var(--gold);
+    background:rgba(0,0,0,.55);
+    padding:3px 7px;border-radius:4px;
+    text-transform:uppercase;
+    backdrop-filter:blur(4px);
+  }
+
+  .lastcut-actions{display:flex;gap:8px;margin-top:16px}
+  .btn-primary-pill{
+    flex:1;
+    padding:13px;
+    border-radius:30px;
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#1a1612;
+    font-size:13.5px;font-weight:700;letter-spacing:.2px;
+    box-shadow:0 8px 18px -6px rgba(201,169,97,.4);
+    transition:transform .15s ease;
+  }
+  .btn-primary-pill:active{transform:scale(.97)}
+  .btn-outline-pill{
+    flex:1;
+    padding:13px;
+    border-radius:30px;
+    background:transparent;
+    color:var(--cream);
+    font-size:13.5px;font-weight:600;letter-spacing:.2px;
+    border:1px solid rgba(201,169,97,.35);
+    transition:transform .15s ease;
+  }
+  .btn-outline-pill:active{transform:scale(.97)}
+
+  /* Personal notes */
+  .notes-card{
+    margin-top:22px;
+    padding:16px;
+  }
+  .notes-list{list-style:none;display:flex;flex-direction:column;gap:11px;margin-top:8px}
+  .notes-list li{
+    display:flex;gap:10px;
+    font-size:13.5px;line-height:1.45;
+    color:var(--cream);
+  }
+  .notes-list li::before{
+    content:"";
+    width:5px;height:5px;border-radius:50%;
+    background:var(--gold);
+    flex-shrink:0;margin-top:9px;
+  }
+
+  /* Visit history */
+  .history-list{display:flex;flex-direction:column}
+  .history-row{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line-2);
+  }
+  .history-row:last-child{border-bottom:none}
+  .history-date{
+    font-family:var(--serif);
+    font-size:14px;font-weight:500;
+    color:var(--gold);
+    min-width:78px;
+    letter-spacing:-.1px;
+  }
+  .history-svc{flex:1;font-size:13px;color:var(--cream)}
+  .history-svc small{display:block;color:var(--mute);font-size:11px;margin-top:1px}
+  .history-price{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--cream)}
+
+  /* LOG CUT */
+  .step{margin-top:22px}
+  .step-num{
+    font-size:10px;font-weight:700;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--mute);
+    margin-bottom:10px;
+    display:flex;align-items:center;gap:7px;
+  }
+  .step-num::before{
+    content:attr(data-n);
+    width:18px;height:18px;border-radius:50%;
+    background:rgba(201,169,97,.13);color:var(--gold);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:11px;font-weight:700;
+  }
+  .pill-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pill-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pill{
+    padding:13px 8px;
+    border-radius:11px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    color:var(--cream);
+    font-size:12.5px;font-weight:500;text-align:center;
+    transition:all .15s ease;
+    line-height:1.25;
+  }
+  .pill .px{display:block;font-size:10.5px;color:var(--mute);margin-top:3px;font-weight:500}
+  .pill.selected{
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#1a1612;
+    border-color:transparent;
+    font-weight:700;
+    box-shadow:0 6px 14px -6px rgba(201,169,97,.4);
+  }
+  .pill.selected .px{color:rgba(26,22,18,.7)}
+  .pill:active{transform:scale(.97)}
+
+  .guard-row{
+    display:flex;gap:8px;
+    overflow-x:auto;
+    padding:4px 0;
+    margin:0 -22px;
+    padding-left:22px;padding-right:22px;
+    scrollbar-width:none;
+  }
+  .guard-row::-webkit-scrollbar{display:none}
+  .guard{
+    flex-shrink:0;
+    width:54px;height:54px;
+    border-radius:11px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    color:var(--cream);
+    font-family:var(--serif);font-size:18px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .15s ease;
+  }
+  .guard.selected{
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#1a1612;border-color:transparent;
+    box-shadow:0 6px 14px -6px rgba(201,169,97,.45);
+  }
+  .guard:active{transform:scale(.94)}
+
+  .photo-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .photo-pick .photo{aspect-ratio:1/1}
+
+  .save-btn{
+    width:100%;
+    padding:18px;
+    margin-top:28px;
+    border-radius:14px;
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, #B89248);
+    color:#1a1612;
+    font-size:15.5px;font-weight:700;letter-spacing:.3px;
+    box-shadow:0 14px 30px -10px rgba(201,169,97,.5), inset 0 1px 0 rgba(255,255,255,.3);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .15s ease;
+  }
+  .save-btn:active{transform:scale(.985)}
+  .save-btn .total{font-family:var(--serif);font-weight:700;font-size:16.5px}
+
+  /* TAKINGS */
+  .takings-hero{
+    margin-top:8px;
+    padding:24px 20px 22px;
+    border:1px solid rgba(201,169,97,.32);
+    border-radius:18px;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(232,199,126,.22), transparent 55%),
+      linear-gradient(160deg, #221E18 0%, #14110C 100%);
+    text-align:center;
+    box-shadow:0 22px 50px -20px rgba(201,169,97,.18);
+    position:relative;
+    overflow:hidden;
+  }
+  .takings-hero-lbl{
+    font-size:10.5px;font-weight:700;letter-spacing:1.6px;
+    color:var(--gold);text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .takings-hero-num{
+    font-family:var(--serif);
+    font-size:64px;font-weight:600;
+    line-height:1;letter-spacing:-1.5px;
+    color:var(--cream);
+  }
+  .takings-hero-num .ccy{color:var(--gold);font-size:38px;vertical-align:top;margin-right:2px;font-weight:500}
+  .takings-hero-foot{margin-top:10px;font-size:12.5px;color:var(--mute)}
+  .takings-hero-foot .up{color:var(--green);font-weight:600}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .split-card{padding:14px 14px}
+  .split-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute);font-weight:600}
+  .split-val{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.3px;margin-top:4px;color:var(--cream)}
+  .split-val .ccy{color:var(--gold);font-size:16px}
+  .bar{
+    height:6px;border-radius:3px;background:rgba(245,239,224,.06);
+    margin-top:10px;overflow:hidden;
+  }
+  .bar-fill{height:100%;border-radius:3px}
+  .bar-fill.green{background:linear-gradient(90deg, #5e9a60, var(--green))}
+  .bar-fill.gold{background:linear-gradient(90deg, var(--gold), var(--gold-bright))}
+  .split-pct{font-size:11px;color:var(--mute);margin-top:5px;font-weight:500}
+
+  .chair-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    border-radius:12px;
+    margin-bottom:8px;
+  }
+  .chair-row .left{display:flex;align-items:center;gap:12px}
+  .chair-name{font-size:14px;font-weight:600;color:var(--cream)}
+  .chair-name small{display:block;color:var(--mute);font-size:11px;margin-top:2px;font-weight:500}
+  .chair-num{
+    font-family:var(--serif);font-size:18px;color:var(--gold);font-weight:600;
+    width:32px;text-align:center;
+  }
+  .chair-total{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--gold-bright);letter-spacing:-.2px}
+
+  /* GROW */
+  .insight{
+    padding:18px;
+    border-radius:14px;
+    background:
+      radial-gradient(circle at 90% -10%, rgba(201,169,97,.14), transparent 50%),
+      linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-2) 100%);
+    border:1px solid var(--line-2);
+    margin-bottom:10px;
+  }
+  .insight-icon{font-size:22px;margin-bottom:6px;display:block}
+  .insight-title{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--cream);letter-spacing:-.2px;line-height:1.25}
+  .insight-title em{font-style:italic;color:var(--gold)}
+  .insight-body{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+  .insight-body .gold-num{color:var(--gold);font-weight:600}
+
+  .winback{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;
+    background:var(--bg-card);
+    border:1px solid var(--line-2);
+    border-radius:12px;
+    margin-bottom:8px;
+  }
+  .btn-wa{
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#1a1612;
+    font-size:11.5px;font-weight:700;
+    padding:8px 13px;border-radius:8px;letter-spacing:.3px;
+    flex-shrink:0;
+    box-shadow:0 4px 10px -3px rgba(201,169,97,.35);
+  }
+
+  /* Bottom nav */
+  .tabbar{
+    position:fixed;bottom:0;left:50%;
+    transform:translateX(-50%);
+    width:100%;max-width:480px;
+    display:grid;grid-template-columns:repeat(5,1fr);
+    background:rgba(15,14,12,.78);
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border-top:1px solid var(--line-2);
+    padding:8px 6px calc(env(safe-area-inset-bottom,0) + 10px);
+    z-index:10;
+  }
+  .tab{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 4px;
+    color:var(--mute);
+    font-size:9.5px;font-weight:600;letter-spacing:.7px;
+    text-transform:uppercase;
+    transition:color .15s ease;
+  }
+  .tab svg{transition:all .15s ease}
+  .tab.active{color:var(--gold)}
+  .tab.active svg{filter:drop-shadow(0 0 6px rgba(201,169,97,.4))}
+  .tab:active{transform:scale(.94)}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:110px;
+    transform:translate(-50%, 20px);
+    background:linear-gradient(180deg, #221E18, #15120D);
+    border:1px solid rgba(201,169,97,.4);
+    color:var(--cream);
+    font-size:13px;font-weight:500;
+    padding:13px 18px;border-radius:30px;
+    box-shadow:0 16px 40px -10px rgba(0,0,0,.7), 0 0 24px -8px rgba(201,169,97,.4);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:20;
+    white-space:nowrap;
+    max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%, 0)}
+  .toast .check{color:var(--gold);margin-right:6px;font-weight:700}
+
+  /* Splash */
+  .splash{
+    position:fixed;inset:0;
+    background:radial-gradient(ellipse at center, #1a1815 0%, #050403 70%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:1000;
+    transition:opacity .5s ease;
+  }
+  .splash.gone{opacity:0;pointer-events:none}
+  .splash-crown{
+    font-size:54px;color:var(--gold);
+    text-shadow:0 0 30px rgba(201,169,97,.5);
+    margin-bottom:8px;
+    animation:floatGlow 2s ease-in-out infinite;
+  }
+  @keyframes floatGlow{
+    0%,100%{transform:translateY(0);text-shadow:0 0 30px rgba(201,169,97,.5)}
+    50%{transform:translateY(-3px);text-shadow:0 0 40px rgba(232,199,126,.7)}
+  }
+  .splash-name{
+    font-family:var(--serif);
+    font-size:38px;font-weight:600;
+    color:var(--cream);letter-spacing:.5px;
+    margin-bottom:18px;
+  }
+  .splash-bar{
+    width:140px;height:2px;
+    background:rgba(201,169,97,.18);
+    border-radius:2px;overflow:hidden;
+    margin-bottom:18px;
+  }
+  .splash-bar::after{
+    content:"";display:block;height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+    width:0;
+    animation:loadBar 1.3s ease-out forwards;
+    box-shadow:0 0 8px var(--gold);
+  }
+  @keyframes loadBar{
+    to{width:100%}
+  }
+  .splash-tag{
+    font-size:10.5px;font-weight:600;
+    letter-spacing:3px;
+    color:var(--mute);
+    text-transform:uppercase;
+  }
+
+  /* Hide scrollbars in pages on iOS-like feel */
+  .page::-webkit-scrollbar{display:none}
+
+  /* tiny helpers */
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-crown">♚</div>
+  <div class="splash-name">Princess</div>
+  <div class="splash-bar"></div>
+  <div class="splash-tag">Hair Dresser · Bradford</div>
+</div>
+
+<div class="app">
+
+  <!-- iOS STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-time" id="statusTime">9:41</div>
+    <div class="status-icons">
+      <!-- signal -->
+      <svg width="18" height="11" viewBox="0 0 18 11" fill="none">
+        <rect x="0" y="7" width="3" height="4" rx="1" fill="#F5EFE0"/>
+        <rect x="5" y="5" width="3" height="6" rx="1" fill="#F5EFE0"/>
+        <rect x="10" y="2" width="3" height="9" rx="1" fill="#F5EFE0"/>
+        <rect x="15" y="0" width="3" height="11" rx="1" fill="#F5EFE0" opacity=".4"/>
+      </svg>
+      <!-- wifi -->
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none">
+        <path d="M8 11l2-2.2c-1.1-1-2.9-1-4 0L8 11z" fill="#F5EFE0"/>
+        <path d="M3.5 6.5C5.7 4.4 10.3 4.4 12.5 6.5l1.4-1.5c-3-2.8-8.8-2.8-11.8 0L3.5 6.5z" fill="#F5EFE0"/>
+        <path d="M.5 3.5C4.7-.4 11.3-.4 15.5 3.5L14 5C10.6 1.8 5.4 1.8 2 5L.5 3.5z" fill="#F5EFE0"/>
+      </svg>
+      <!-- battery -->
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none">
+        <rect x="0.5" y="0.5" width="22" height="11" rx="2.5" stroke="#F5EFE0" opacity=".5"/>
+        <rect x="2" y="2" width="17" height="8" rx="1.2" fill="#F5EFE0"/>
+        <rect x="24" y="4" width="1.5" height="4" rx=".75" fill="#F5EFE0" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- BRAND BAR -->
+  <div class="brand-bar">
+    <div class="brand-left">
+      <div class="brand-name"><span class="crown">♚</span> Princess</div>
+      <div class="brand-sub">Hair Dresser · Leeds Rd</div>
+    </div>
+    <div class="brand-avatar">SK</div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- TODAY -->
+    <section class="page active" id="page-today">
+      <h1 class="h-greet">Salaam, <em>Sajid.</em></h1>
+      <p class="h-sub">Busy Saturday — 11 booked, 3 walk-ins waiting.</p>
+
+      <div class="grid-2">
+        <div class="card stat-card stat gold">
+          <div class="stat-label">Today's takings</div>
+          <div class="stat-value"><span class="ccy">£</span>284</div>
+          <div class="stat-foot"><span class="up">↑ 18%</span> vs last Sat</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">Cuts done</div>
+          <div class="stat-value">7</div>
+          <div class="stat-foot">4 more booked</div>
+        </div>
+      </div>
+
+      <div class="card card-gold now-card">
+        <span class="now-pill"><span class="dot"></span> Now in the chair</span>
+        <div class="now-name" data-client="mike">Mike Thompson</div>
+        <div class="now-meta">
+          <span class="px">2:30 PM</span> · Skin Fade + Beard Trim<span class="gp">£20</span>
+        </div>
+        <span class="chair-tag">CHAIR 2 · You</span>
+      </div>
+
+      <div class="section-title">Coming up</div>
+      <div class="appt-list">
+        <div class="appt" data-client="imran">
+          <div class="appt-time">3:00</div>
+          <div class="appt-body">
+            <div class="appt-name">Imran Khan</div>
+            <div class="appt-meta">Low Fade · Regular for 2 yrs</div>
+          </div>
+          <div class="appt-chair">CH 1</div>
+        </div>
+        <div class="appt" data-client="jay">
+          <div class="appt-time">3:30</div>
+          <div class="appt-body">
+            <div class="appt-name">Jay Patel</div>
+            <div class="appt-meta">Scissor + Beard Shape · £18</div>
+          </div>
+          <div class="appt-chair">CH 2</div>
+        </div>
+        <div class="appt" data-client="luke">
+          <div class="appt-time">4:00</div>
+          <div class="appt-body">
+            <div class="appt-name">Luke Bennett <span class="new-tag">New</span></div>
+            <div class="appt-meta">First visit · Skin Fade</div>
+          </div>
+          <div class="appt-chair">CH 1</div>
+        </div>
+      </div>
+
+      <div class="section-title">Walk-in queue <span class="accent">3 waiting</span></div>
+      <div class="walkin">
+        <div class="walk-num">1</div>
+        <div class="walk-body">
+          <div class="walk-name">Tariq</div>
+          <div class="walk-meta">Waiting 12 min · Quick fade</div>
+        </div>
+        <button class="btn-call" data-toast="Called Tariq up to chair 2">Call up</button>
+      </div>
+      <div class="walkin">
+        <div class="walk-num">2</div>
+        <div class="walk-body">
+          <div class="walk-name">Lad with his dad</div>
+          <div class="walk-meta">Waiting 4 min · Trim</div>
+        </div>
+        <button class="btn-call" data-toast="Next up — let them know">Call up</button>
+      </div>
+      <div class="walkin">
+        <div class="walk-num">3</div>
+        <div class="walk-body">
+          <div class="walk-name">Walk-in just arrived</div>
+          <div class="walk-meta">Asked for a fade</div>
+        </div>
+        <button class="btn-call" data-toast="Customer notified">Call up</button>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="page" id="page-clients">
+      <h1 class="h-greet">Your <em>Clients</em></h1>
+      <p class="h-sub">847 total · 23 overdue for a visit.</p>
+
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Search by name, phone, or note">
+      </div>
+
+      <div class="chips" id="clientChips">
+        <div class="chip active">All <span class="count">847</span></div>
+        <div class="chip">Overdue <span class="count">23</span></div>
+        <div class="chip">VIP <span class="count">42</span></div>
+        <div class="chip">New this month <span class="count">14</span></div>
+        <div class="chip">Birthdays</div>
+      </div>
+
+      <div class="section-title">Recent</div>
+      <div class="client-row" data-client="mike">
+        <div class="avatar">MT</div>
+        <div class="client-body">
+          <div class="client-name">Mike Thompson</div>
+          <div class="client-meta">Last seen today · 2:30 PM</div>
+        </div>
+        <div class="tag gold">VIP</div>
+      </div>
+      <div class="client-row" data-client="imran">
+        <div class="avatar">IK</div>
+        <div class="client-body">
+          <div class="client-name">Imran Khan</div>
+          <div class="client-meta">Last seen 24 days ago · every 4 wks</div>
+        </div>
+        <div class="tag green">Regular</div>
+      </div>
+      <div class="client-row" data-client="jay">
+        <div class="avatar">JP</div>
+        <div class="client-body">
+          <div class="client-name">Jay Patel</div>
+          <div class="client-meta">Last seen 26 days ago · every 4 wks</div>
+        </div>
+        <div class="tag green">Regular</div>
+      </div>
+
+      <div class="section-title">Overdue <span class="accent">— bring them back</span></div>
+      <div class="client-row" data-client="dave">
+        <div class="avatar">DM</div>
+        <div class="client-body">
+          <div class="client-name">Dave Murphy</div>
+          <div class="client-meta">9 weeks ago · was every 4 wks</div>
+        </div>
+        <div class="tag red">Overdue</div>
+      </div>
+      <div class="client-row" data-client="rashid">
+        <div class="avatar">RA</div>
+        <div class="client-body">
+          <div class="client-name">Rashid Ahmed</div>
+          <div class="client-meta">11 weeks ago · was every 4 wks</div>
+        </div>
+        <div class="tag red">Overdue</div>
+      </div>
+      <div class="client-row" data-client="chris">
+        <div class="avatar">CW</div>
+        <div class="client-body">
+          <div class="client-name">Chris Wilson</div>
+          <div class="client-meta">8 weeks ago · was every 5 wks</div>
+        </div>
+        <div class="tag red">Overdue</div>
+      </div>
+    </section>
+
+    <!-- CLIENT DETAIL -->
+    <section class="page" id="page-detail">
+      <div class="detail-header">
+        <a class="back-link" id="backToClients">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Back to clients
+        </a>
+        <div class="detail-top">
+          <div class="avatar lg" id="detAvatar">MT</div>
+          <div>
+            <div class="detail-name" id="detName">Mike Thompson</div>
+            <div class="detail-meta" id="detMeta">📞 +44 7700 900 123 · Client since Mar 2022</div>
+          </div>
+        </div>
+
+        <div class="detail-stats">
+          <div class="detail-stat">
+            <div class="detail-stat-num" id="detVisits">28</div>
+            <div class="detail-stat-lbl">Visits</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-num"><span class="ccy">£</span><span id="detSpent">548</span></div>
+            <div class="detail-stat-lbl">Spent</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-num"><span class="ccy">£</span><span id="detTipped">82</span></div>
+            <div class="detail-stat-lbl">Tipped</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lastcut">
+        <div class="lastcut-label">★ Last visit · 21 days ago</div>
+        <div class="lastcut-headline">
+          <em>Skin fade</em> with #1 sides, scissor on top, sharp lineup. Beard kept medium with a <em>razor edge</em>.
+        </div>
+        <div class="spec-grid">
+          <div class="spec"><div class="spec-lbl">Fade Type</div><div class="spec-val">Skin · high</div></div>
+          <div class="spec"><div class="spec-lbl">Sides Guard</div><div class="spec-val">#1 to #3</div></div>
+          <div class="spec"><div class="spec-lbl">Top</div><div class="spec-val">Scissor · 2 inch</div></div>
+          <div class="spec"><div class="spec-lbl">Beard</div><div class="spec-val">Medium · razor line</div></div>
+          <div class="spec"><div class="spec-lbl">Product</div><div class="spec-val">Layrite matte</div></div>
+          <div class="spec"><div class="spec-lbl">Tip</div><div class="spec-val">£3 · cash</div></div>
+        </div>
+        <div class="photos">
+          <div class="photo">
+            <span class="photo-label">Before</span>
+            <svg class="cam" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <div class="photo">
+            <span class="photo-label">After</span>
+            <svg class="cam" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+        </div>
+        <div class="lastcut-actions">
+          <button class="btn-primary-pill" data-toast="Loaded last cut into Log Cut">Same again ✓</button>
+          <button class="btn-outline-pill" data-toast="Open editor to tweak">Tweak it</button>
+        </div>
+      </div>
+
+      <div class="card notes-card">
+        <div class="section-title" style="margin:0 0 4px">Personal notes</div>
+        <ul class="notes-list">
+          <li>Wedding 14<sup>th</sup> June — wants longer for it</li>
+          <li>Doesn't like the back too tight</li>
+          <li>Talks about Liverpool FC — keep it warm 🔴</li>
+          <li>Latex sensitivity — use nitrile gloves</li>
+        </ul>
+      </div>
+
+      <div class="section-title">Visit history <span class="accent">View all 28 →</span></div>
+      <div class="history-list">
+        <div class="history-row">
+          <div class="history-date">18 Apr</div>
+          <div class="history-svc">Skin Fade + Beard<small>2:30 PM · Sajid</small></div>
+          <div class="history-price">£20</div>
+        </div>
+        <div class="history-row">
+          <div class="history-date">28 Mar</div>
+          <div class="history-svc">Skin Fade + Beard<small>11:00 AM · Sajid</small></div>
+          <div class="history-price">£20</div>
+        </div>
+        <div class="history-row">
+          <div class="history-date">7 Mar</div>
+          <div class="history-svc">Skin Fade + Beard Trim<small>4:30 PM · Sajid</small></div>
+          <div class="history-price">£20</div>
+        </div>
+        <div class="history-row">
+          <div class="history-date">14 Feb</div>
+          <div class="history-svc">Skin Fade<small>3:00 PM · Sajid</small></div>
+          <div class="history-price">£15</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOG CUT -->
+    <section class="page" id="page-log">
+      <h1 class="h-greet">Logging cut for <em>Mike T.</em></h1>
+      <p class="h-sub">Tap your way through. We save it to his card.</p>
+
+      <div class="step">
+        <div class="step-num" data-n="1">Service</div>
+        <div class="pill-grid-3" data-pillgroup="service">
+          <div class="pill selected" data-price="15">Skin Fade<span class="px">£15</span></div>
+          <div class="pill" data-price="15">Low Fade<span class="px">£15</span></div>
+          <div class="pill" data-price="12">Scissor<span class="px">£12</span></div>
+          <div class="pill selected" data-price="5">+ Beard<span class="px">£5</span></div>
+          <div class="pill" data-price="5">+ Hot Towel<span class="px">£5</span></div>
+          <div class="pill" data-price="3">+ Wash<span class="px">£3</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" data-n="2">Sides guard</div>
+        <div class="guard-row" data-pillgroup="guard" data-multi="true">
+          <div class="guard">0</div>
+          <div class="guard selected">1</div>
+          <div class="guard">2</div>
+          <div class="guard selected">3</div>
+          <div class="guard">4</div>
+          <div class="guard">5</div>
+          <div class="guard">6</div>
+          <div class="guard">7</div>
+          <div class="guard">8</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" data-n="3">Top finish</div>
+        <div class="pill-grid-2" data-pillgroup="top" data-single="true">
+          <div class="pill selected">Scissor</div>
+          <div class="pill">Clipper</div>
+          <div class="pill">Texture</div>
+          <div class="pill">Quiff</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" data-n="4">Beard</div>
+        <div class="pill-grid-2" data-pillgroup="beard" data-single="true">
+          <div class="pill">Stubble</div>
+          <div class="pill selected">Medium</div>
+          <div class="pill">Long</div>
+          <div class="pill">Clean shave</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" data-n="5">Product used</div>
+        <div class="pill-grid-2" data-pillgroup="product" data-single="true">
+          <div class="pill selected">Layrite Matte</div>
+          <div class="pill">Reuzel Pomade</div>
+          <div class="pill">American Crew</div>
+          <div class="pill">None</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" data-n="6">Photo (optional)</div>
+        <div class="photo-pick">
+          <div class="photo">
+            <span class="photo-label">Before</span>
+            <svg class="cam" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <div class="photo">
+            <span class="photo-label">After</span>
+            <svg class="cam" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <button class="save-btn" id="saveCutBtn">
+        Save Cut · <span class="total" id="cutTotal">Total £20</span> →
+      </button>
+    </section>
+
+    <!-- TAKINGS -->
+    <section class="page" id="page-takings">
+      <h1 class="h-greet"><em>Saturday's</em> takings</h1>
+      <p class="h-sub">9 May 2026 · End-of-day in one tap.</p>
+
+      <div class="takings-hero">
+        <div class="takings-hero-lbl">Total today</div>
+        <div class="takings-hero-num"><span class="ccy">£</span>284</div>
+        <div class="takings-hero-foot"><span class="up">↑ 18%</span> vs last Saturday · 11 cuts</div>
+      </div>
+
+      <div class="split">
+        <div class="card split-card">
+          <div class="split-lbl">Cash</div>
+          <div class="split-val"><span class="ccy">£</span>167</div>
+          <div class="bar"><div class="bar-fill green" style="width:59%"></div></div>
+          <div class="split-pct">59% of takings</div>
+        </div>
+        <div class="card split-card">
+          <div class="split-lbl">Card</div>
+          <div class="split-val"><span class="ccy">£</span>117</div>
+          <div class="bar"><div class="bar-fill gold" style="width:41%"></div></div>
+          <div class="split-pct">41% of takings</div>
+        </div>
+      </div>
+
+      <div class="section-title">Per chair</div>
+      <div class="chair-row">
+        <div class="left">
+          <div class="chair-num">1</div>
+          <div>
+            <div class="chair-name">Sajid <small>(you) · 6 cuts · £164 + £18 tips</small></div>
+          </div>
+        </div>
+        <div class="chair-total">£182</div>
+      </div>
+      <div class="chair-row">
+        <div class="left">
+          <div class="chair-num">2</div>
+          <div>
+            <div class="chair-name">Raheem <small>5 cuts · £96 + £6 tips</small></div>
+          </div>
+        </div>
+        <div class="chair-total">£102</div>
+      </div>
+
+      <div class="section-title">This week</div>
+      <div class="grid-2">
+        <div class="card stat">
+          <div class="stat-label">Week takings</div>
+          <div class="stat-value"><span class="ccy">£</span>1,247</div>
+          <div class="stat-foot">52 cuts</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">Avg per cut</div>
+          <div class="stat-value"><span class="ccy">£</span>23.98</div>
+          <div class="stat-foot"><span class="up">↑ £1.40</span></div>
+        </div>
+      </div>
+
+      <button class="save-btn" data-toast="Day closed out · summary saved">
+        Close out day ✓
+      </button>
+    </section>
+
+    <!-- GROW -->
+    <section class="page" id="page-grow">
+      <h1 class="h-greet"><em>Grow</em> the shop</h1>
+      <p class="h-sub">Money sat in clients you haven't seen.</p>
+
+      <div class="insight" style="border-color:rgba(201,169,97,.32);box-shadow:0 18px 40px -20px rgba(201,169,97,.18)">
+        <span class="insight-icon">💰</span>
+        <div class="insight-title"><em>£540</em> sat on the bench</div>
+        <div class="insight-body">23 overdue regulars × <span class="gold-num">£23.50 avg ticket</span>. One WhatsApp brings them back.</div>
+      </div>
+
+      <div class="section-title">Win them back <span class="accent">— 1 tap WhatsApp</span></div>
+      <div class="winback">
+        <div class="avatar">DM</div>
+        <div class="walk-body">
+          <div class="walk-name">Dave Murphy</div>
+          <div class="walk-meta">9 weeks · usually every 4 · loyal 18 mo</div>
+        </div>
+        <button class="btn-wa" data-toast="WhatsApp opened to Dave">WhatsApp</button>
+      </div>
+      <div class="winback">
+        <div class="avatar">RA</div>
+        <div class="walk-body">
+          <div class="walk-name">Rashid Ahmed</div>
+          <div class="walk-meta">11 weeks · 6 visits last yr</div>
+        </div>
+        <button class="btn-wa" data-toast="WhatsApp opened to Rashid">WhatsApp</button>
+      </div>
+      <div class="winback">
+        <div class="avatar">CW</div>
+        <div class="walk-body">
+          <div class="walk-name">Chris Wilson</div>
+          <div class="walk-meta">8 weeks · always tips well</div>
+        </div>
+        <button class="btn-wa" data-toast="WhatsApp opened to Chris">WhatsApp</button>
+      </div>
+
+      <div class="section-title">Insights this week</div>
+      <div class="insight">
+        <span class="insight-icon">📈</span>
+        <div class="insight-title">Saturdays are your <em>gold mine</em></div>
+        <div class="insight-body">34% of weekly takings happen on Saturday. Turning away walk-ins after 4pm — <span class="gold-num">open earlier?</span></div>
+      </div>
+      <div class="insight">
+        <span class="insight-icon">🎂</span>
+        <div class="insight-title">3 birthdays this week</div>
+        <div class="insight-body">Imran (Mon), Tariq (Wed), Faisal (Sat). Send a <span class="gold-num">birthday voucher</span> in 1 tap.</div>
+      </div>
+      <div class="insight">
+        <span class="insight-icon">⭐</span>
+        <div class="insight-title">Skin Fade is your <em>winner</em></div>
+        <div class="insight-body">62% of cuts this month. £15 might be underpriced — <span class="gold-num">Bradford avg is £17</span>.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="tabbar">
+    <button class="tab active" data-tab="today">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Today
+    </button>
+    <button class="tab" data-tab="clients">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clients
+    </button>
+    <button class="tab" data-tab="log">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m20 4-8.5 8.5M14.5 14.5 20 20M8.12 8.12 12 12"/></svg>
+      Log Cut
+    </button>
+    <button class="tab" data-tab="takings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Takings
+    </button>
+    <button class="tab" data-tab="grow">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-5"/></svg>
+      Grow
+    </button>
+  </nav>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="check">✓</span><span id="toastText">Saved</span></div>
+
+<script>
+  /* ---------- CLIENT DATA ---------- */
+  const clients = {
+    mike:   { name:'Mike Thompson',  initials:'MT', phone:'+44 7700 900 123', since:'Mar 2022', visits:28, spent:'548',  tipped:'82'  },
+    imran:  { name:'Imran Khan',     initials:'IK', phone:'+44 7700 900 145', since:'Jul 2023', visits:19, spent:'342',  tipped:'31'  },
+    jay:    { name:'Jay Patel',      initials:'JP', phone:'+44 7700 900 188', since:'Feb 2023', visits:22, spent:'412',  tipped:'45'  },
+    luke:   { name:'Luke Bennett',   initials:'LB', phone:'+44 7700 900 211', since:'Today',    visits:0,  spent:'0',    tipped:'0'   },
+    dave:   { name:'Dave Murphy',    initials:'DM', phone:'+44 7700 900 277', since:'May 2021', visits:41, spent:'798',  tipped:'110' },
+    rashid: { name:'Rashid Ahmed',   initials:'RA', phone:'+44 7700 900 312', since:'Jan 2022', visits:35, spent:'672',  tipped:'78'  },
+    chris:  { name:'Chris Wilson',   initials:'CW', phone:'+44 7700 900 358', since:'Nov 2022', visits:18, spent:'324',  tipped:'41'  }
+  };
+
+  /* ---------- SPLASH ---------- */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const s = document.getElementById('splash');
+      s.classList.add('gone');
+      setTimeout(() => s.remove(), 600);
+    }, 1400);
+  });
+
+  /* ---------- LIVE CLOCK ---------- */
+  function tickClock(){
+    const t = new Date();
+    let h = t.getHours();
+    const m = t.getMinutes().toString().padStart(2,'0');
+    h = h % 12; if (h === 0) h = 12;
+    document.getElementById('statusTime').textContent = h + ':' + m;
+  }
+  tickClock();
+  setInterval(tickClock, 30000);
+
+  /* ---------- TAB / PAGE SWITCHING ---------- */
+  const tabs   = document.querySelectorAll('.tab');
+  const pages  = {
+    today:   document.getElementById('page-today'),
+    clients: document.getElementById('page-clients'),
+    log:     document.getElementById('page-log'),
+    takings: document.getElementById('page-takings'),
+    grow:    document.getElementById('page-grow'),
+    detail:  document.getElementById('page-detail')
+  };
+
+  function showPage(key, fromTab){
+    Object.values(pages).forEach(p => p.classList.remove('active'));
+    pages[key].classList.add('active');
+    window.scrollTo({top:0, behavior:'instant'});
+    if (fromTab){
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === key));
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => showPage(tab.dataset.tab, true));
+  });
+
+  /* ---------- CLIENT DETAIL ---------- */
+  function openClient(key){
+    const c = clients[key];
+    if (!c) return;
+    document.getElementById('detAvatar').textContent = c.initials;
+    document.getElementById('detName').textContent   = c.name;
+    document.getElementById('detMeta').textContent   = '📞 ' + c.phone + ' · Client since ' + c.since;
+    document.getElementById('detVisits').textContent = c.visits;
+    document.getElementById('detSpent').textContent  = c.spent;
+    document.getElementById('detTipped').textContent = c.tipped;
+    showPage('detail', false);
+    // keep clients tab active in nav
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === 'clients'));
+  }
+
+  document.querySelectorAll('[data-client]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      openClient(el.dataset.client);
+    });
+  });
+
+  document.getElementById('backToClients').addEventListener('click', () => {
+    showPage('clients', true);
+  });
+
+  /* ---------- CHIPS (single select) ---------- */
+  const chipBox = document.getElementById('clientChips');
+  chipBox.addEventListener('click', e => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    chipBox.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  });
+
+  /* ---------- PILL TOGGLES (Log Cut) ---------- */
+  document.querySelectorAll('[data-pillgroup]').forEach(group => {
+    const single = group.dataset.single === 'true';
+    group.querySelectorAll('.pill, .guard').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (single){
+          group.querySelectorAll('.pill, .guard').forEach(p => p.classList.remove('selected'));
+          pill.classList.add('selected');
+        } else {
+          pill.classList.toggle('selected');
+        }
+        updateCutTotal();
+      });
+    });
+  });
+
+  function updateCutTotal(){
+    let total = 0;
+    document.querySelectorAll('[data-pillgroup="service"] .pill.selected').forEach(p => {
+      total += parseInt(p.dataset.price || '0', 10);
+    });
+    const t = document.getElementById('cutTotal');
+    if (t) t.textContent = 'Total £' + total;
+  }
+  updateCutTotal();
+
+  /* ---------- SAVE CUT ---------- */
+  document.getElementById('saveCutBtn').addEventListener('click', () => {
+    const tot = document.getElementById('cutTotal').textContent.replace('Total ','');
+    showToast('Saved to Mike’s card · ' + tot + ' · reminder set 3 wks');
+  });
+
+  /* ---------- TOAST ---------- */
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  let toastTimer = null;
+  function showToast(msg){
+    toastText.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  document.querySelectorAll('[data-toast]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      showToast(el.dataset.toast);
+    });
+  });
+
+  /* ---------- Prevent double-tap zoom on iOS ---------- */
+  let lastTap = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastTap < 300) e.preventDefault();
+    lastTap = now;
+  }, { passive:false });
+</script>
+</body>
+</html>
